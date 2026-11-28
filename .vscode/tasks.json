@@ -1,0 +1,16 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "test1", "type": "shell", "command": "make test1", "problemMatcher": "$gcc", "group": "test" },
+    { "label": "test2", "type": "shell", "command": "make test2", "problemMatcher": "$gcc", "group": "test" },
+    { "label": "test3", "type": "shell", "command": "make test3", "problemMatcher": "$gcc", "group": "test" },
+    { "label": "test (all)", "type": "shell", "command": "make test", "problemMatcher": "$gcc", "group": { "kind": "test", "isDefault": true } },
+    { "label": "asan1", "type": "shell", "command": "make asan1", "problemMatcher": "$gcc" },
+    { "label": "asan2", "type": "shell", "command": "make asan2", "problemMatcher": "$gcc" },
+    { "label": "asan3", "type": "shell", "command": "make asan3", "problemMatcher": "$gcc" },
+    { "label": "build test1 (for debugging)", "type": "shell", "command": "make build/test_m1", "problemMatcher": "$gcc" },
+    { "label": "build test2 (for debugging)", "type": "shell", "command": "make build/test_m2", "problemMatcher": "$gcc" },
+    { "label": "build test3 (for debugging)", "type": "shell", "command": "make build/test_m3", "problemMatcher": "$gcc" },
+    { "label": "build mysh_m1 (for debugging)", "type": "shell", "command": "make build/mysh_m1", "problemMatcher": "$gcc" }
+  ]
+}

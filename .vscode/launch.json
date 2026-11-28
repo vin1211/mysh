@@ -1,0 +1,60 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug one test: milestone 1",
+      "type": "cppdbg", "request": "launch", "MIMode": "gdb",
+      "program": "${workspaceFolder}/build/test_m1",
+      "cwd": "${workspaceFolder}",
+      "environment": [
+        { "name": "TEST", "value": "${input:testName}" },
+        { "name": "TEST_TIMEOUT", "value": "600" }
+      ],
+      "preLaunchTask": "build test1 (for debugging)",
+      "setupCommands": [
+        { "text": "-gdb-set follow-fork-mode child", "ignoreFailures": true },
+        { "text": "-gdb-set detach-on-fork on", "ignoreFailures": true }
+      ]
+    },
+    {
+      "name": "Debug one test: milestone 2",
+      "type": "cppdbg", "request": "launch", "MIMode": "gdb",
+      "program": "${workspaceFolder}/build/test_m2",
+      "cwd": "${workspaceFolder}",
+      "environment": [
+        { "name": "TEST", "value": "${input:testName}" },
+        { "name": "TEST_TIMEOUT", "value": "600" }
+      ],
+      "preLaunchTask": "build test2 (for debugging)",
+      "setupCommands": [
+        { "text": "-gdb-set follow-fork-mode child", "ignoreFailures": true }
+      ]
+    },
+    {
+      "name": "Debug one test: milestone 3",
+      "type": "cppdbg", "request": "launch", "MIMode": "gdb",
+      "program": "${workspaceFolder}/build/test_m3",
+      "cwd": "${workspaceFolder}",
+      "environment": [
+        { "name": "TEST", "value": "${input:testName}" },
+        { "name": "TEST_TIMEOUT", "value": "600" }
+      ],
+      "preLaunchTask": "build test3 (for debugging)",
+      "setupCommands": [
+        { "text": "-gdb-set follow-fork-mode child", "ignoreFailures": true }
+      ]
+    },
+    {
+      "name": "Debug the Milestone 1 shell",
+      "type": "cppdbg", "request": "launch", "MIMode": "gdb",
+      "program": "${workspaceFolder}/build/mysh_m1",
+      "cwd": "${workspaceFolder}",
+      "externalConsole": false,
+      "preLaunchTask": "build mysh_m1 (for debugging)"
+    }
+  ],
+  "inputs": [
+    { "id": "testName", "type": "promptString",
+      "description": "Part of the test name to run (for example: lexer_quotes). Leave empty for all." }
+  ]
+}

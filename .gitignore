@@ -1,0 +1,13 @@
+# Compiled files
+build/
+build-san/
+
+# Object files
+*.o
+
+# Executables
+mysh
+mysh_m1
+
+# Temporary files
+*.tmp
