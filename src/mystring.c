@@ -18,59 +18,104 @@
 
 size_t my_strlen(const char *s)
 {
-    /* TODO */
-    (void)s;
-    return 0;
+    const char *start = s;
+
+    while (*s != '\0') {
+        s++;
+    }
+
+    return (size_t)(s - start);
 }
 
 int my_strcmp(const char *a, const char *b)
 {
-    /* TODO: compare as UNSIGNED char (cast before subtracting). */
-    (void)a;
-    (void)b;
-    return 0;
+    while (*a != '\0' && *a == *b) {
+        a++;
+        b++;
+    }
+
+    return (int)(unsigned char)*a - (int)(unsigned char)*b;
 }
 
 int my_strncmp(const char *a, const char *b, size_t n)
 {
-    /* TODO: like my_strcmp, but give up after n characters. */
-    (void)a;
-    (void)b;
-    (void)n;
-    return 0;
+    while (n > 0 && *a == *b && *a != '\0') {
+        a++;
+        b++;
+        n--;
+    }
+
+    if (n == 0) {
+        return 0;
+    }
+
+    return (int)(unsigned char)*a - (int)(unsigned char)*b;
 }
 
 char *my_strcpy(char *dst, const char *src)
 {
-    /* TODO */
-    (void)dst;
-    (void)src;
-    return NULL;
+    char *original_dst = dst;
+
+    while (*src != '\0') {
+        *dst = *src;
+        dst++;
+        src++;
+    }
+
+    *dst = '\0';
+
+    return original_dst;
 }
 
 char *my_strncpy(char *dst, const char *src, size_t n)
 {
-    /* TODO: copy up to n chars; if src ends first, pad dst with '\0' up to n
-     * bytes. Do not write more than n bytes. */
-    (void)dst;
-    (void)src;
-    (void)n;
-    return NULL;
+    char *original_dst = dst;
+    size_t i = 0;
+
+    while (i < n && src[i] != '\0') {
+        dst[i] = src[i];
+        i++;
+    }
+
+    while (i < n) {
+        dst[i] = '\0';
+        i++;
+    }
+
+    return original_dst;
 }
 
 char *my_strchr(const char *s, int c)
 {
-    /* TODO: remember that c is converted to char, and that the terminating
-     * '\0' counts as part of the string. */
-    (void)s;
-    (void)c;
-    return NULL;
+    char target = (char)c;
+
+    while (*s != target) {
+        if (*s == '\0') {
+            return NULL;
+        }
+        s++;
+    }
+
+    return (char *)s;
 }
 
 char *my_strdup(const char *s)
 {
-    /* TODO: NULL in -> NULL out; malloc(length + 1); check the malloc result
-     * BEFORE copying; use your own my_strlen and my_strcpy. */
-    (void)s;
-    return NULL;
+    char *copy;
+    size_t len;
+
+    if (s == NULL) {
+        return NULL;
+    }
+
+    len = my_strlen(s);
+    copy = malloc(len + 1);
+
+    if (copy == NULL) {
+        return NULL;
+    }
+
+    my_strcpy(copy, s);
+
+    return copy;
 }

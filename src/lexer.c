@@ -25,8 +25,107 @@
 
 int tokenize(const char *line, struct strvec *out)
 {
-    /* TODO */
-    (void)line;
-    (void)out;
-    return LEX_ERR_NOMEM;
+    char *buffer;
+    size_t i = 0;
+    size_t j;
+    size_t len;
+    int count = 0;
+    char quote;
+
+    if (line == NULL || out == NULL) {
+        return LEX_ERR_NOMEM;
+    }
+
+    strvec_clear(out);
+
+    len = my_strlen(line);
+    buffer = malloc(len + 1);
+
+    if (buffer == NULL) {
+        return LEX_ERR_NOMEM;
+    }
+
+    while (line[i] != '\0') {
+        /* Skip whitespace */
+        if (line[i] == ' ' || line[i] == '\t' ||
+            line[i] == '\n' || line[i] == '\r' ||
+            line[i] == '\v' || line[i] == '\f') {
+            i++;
+            continue;
+        }
+
+        /* Handle operators */
+        if (line[i] == '|' || line[i] == '<' ||
+            line[i] == '>' || line[i] == '&') {
+
+            buffer[0] = line[i];
+            buffer[1] = '\0';
+            i++;
+
+            if (buffer[0] == '>' && line[i] == '>') {
+                buffer[1] = '>';
+                buffer[2] = '\0';
+                i++;
+            }
+
+            if (strvec_push(out, buffer) != 0) {
+                free(buffer);
+                strvec_clear(out);
+                return LEX_ERR_NOMEM;
+            }
+
+            count++;
+            continue;
+        }
+
+        /* Build a word */
+        j = 0;
+
+        while (line[i] != '\0') {
+            if (line[i] == ' ' || line[i] == '\t' ||
+                line[i] == '\n' || line[i] == '\r' ||
+                line[i] == '\v' || line[i] == '\f') {
+                break;
+            }
+
+            if (line[i] == '|' || line[i] == '<' ||
+                line[i] == '>' || line[i] == '&') {
+                break;
+            }
+
+            /* Handle quoted text */
+            if (line[i] == '\'' || line[i] == '"') {
+                quote = line[i];
+                i++;
+
+                while (line[i] != '\0' && line[i] != quote) {
+                    buffer[j++] = line[i++];
+                }
+
+                if (line[i] == '\0') {
+                    free(buffer);
+                    strvec_clear(out);
+                    return LEX_ERR_QUOTE;
+                }
+
+                i++;
+                continue;
+            }
+
+            buffer[j++] = line[i++];
+        }
+
+        buffer[j] = '\0';
+
+        if (strvec_push(out, buffer) != 0) {
+            free(buffer);
+            strvec_clear(out);
+            return LEX_ERR_NOMEM;
+        }
+
+        count++;
+    }
+
+    free(buffer);
+    return count;
 }

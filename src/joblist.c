@@ -16,56 +16,176 @@
 
 void joblist_init(struct joblist *jl)
 {
-    /* TODO */
-    (void)jl;
+    if (jl == NULL) {
+        return;
+    }
+
+    jl->head = NULL;
+    jl->next_id = 1;
 }
 
 int joblist_add(struct joblist *jl, pid_t pid, const char *cmdline)
 {
-    /* TODO: malloc the node, my_strdup the text; if the second step fails, free
-     * the node. Append at the END of the list. Only bump next_id on success. */
-    (void)jl;
-    (void)pid;
-    (void)cmdline;
-    return -1;
+    struct job *new_job;
+    struct job **link;
+
+    if (jl == NULL || cmdline == NULL) {
+        return -1;
+    }
+
+    new_job = malloc(sizeof(struct job));
+    if (new_job == NULL) {
+        return -1;
+    }
+
+    new_job->cmdline = my_strdup(cmdline);
+    if (new_job->cmdline == NULL) {
+        free(new_job);
+        return -1;
+    }
+
+    new_job->id = jl->next_id;
+    new_job->pid = pid;
+    new_job->next = NULL;
+
+    link = &jl->head;
+    while (*link != NULL) {
+        link = &(*link)->next;
+    }
+
+    *link = new_job;
+    jl->next_id++;
+
+    return new_job->id;
 }
 
 struct job *joblist_find_pid(const struct joblist *jl, pid_t pid)
 {
-    /* TODO */
-    (void)jl;
-    (void)pid;
+    struct job *current;
+
+    if (jl == NULL) {
+        return NULL;
+    }
+
+    current = jl->head;
+
+    while (current != NULL) {
+        if (current->pid == pid) {
+            return current;
+        }
+        current = current->next;
+    }
+
     return NULL;
 }
 
 int joblist_remove_pid(struct joblist *jl, pid_t pid)
 {
-    /* TODO: unlink the node FIRST, then free its cmdline and the node itself. */
-    (void)jl;
-    (void)pid;
+    struct job **link;
+    struct job *removed;
+
+    if (jl == NULL) {
+        return -1;
+    }
+
+    link = &jl->head;
+
+    while (*link != NULL) {
+        if ((*link)->pid == pid) {
+            removed = *link;
+            *link = removed->next;
+
+            free(removed->cmdline);
+            free(removed);
+
+            return 0;
+        }
+
+        link = &(*link)->next;
+    }
+
     return -1;
 }
 
 int joblist_count(const struct joblist *jl)
 {
-    /* TODO */
-    (void)jl;
-    return 0;
+    int count = 0;
+    struct job *current;
+
+    if (jl == NULL) {
+        return 0;
+    }
+
+    current = jl->head;
+
+    while (current != NULL) {
+        count++;
+        current = current->next;
+    }
+
+    return count;
 }
 
 int joblist_format(const struct joblist *jl, char *buf, size_t size)
 {
-    /* TODO: one snprintf per job, appended after the previous output, counting
-     * the FULL length of every line even once the buffer is full. Take care
-     * that size may be 0 and that an empty list must still give "". */
-    (void)jl;
-    (void)buf;
-    (void)size;
-    return 0;
+    struct job *current;
+    size_t used = 0;
+    int total = 0;
+    int written;
+
+    if (buf != NULL && size > 0) {
+        buf[0] = '\0';
+    }
+
+    if (jl == NULL) {
+        return 0;
+    }
+
+    current = jl->head;
+
+    while (current != NULL) {
+        size_t available = 0;
+        char *destination = NULL;
+
+        if (buf != NULL && used < size) {
+            destination = buf + used;
+            available = size - used;
+        }
+
+        written = snprintf(destination, available,
+                           "[%d] %ld %s\n",
+                           current->id,
+                           (long)current->pid,
+                           current->cmdline);
+
+        if (written > 0) {
+            total += written;
+            used += (size_t)written;
+        }
+
+        current = current->next;
+    }
+
+    return total;
 }
 
 void joblist_free(struct joblist *jl)
 {
-    /* TODO: read `next` BEFORE freeing a node. Finish with joblist_init. */
-    (void)jl;
+    struct job *current;
+    struct job *next;
+
+    if (jl == NULL) {
+        return;
+    }
+
+    current = jl->head;
+
+    while (current != NULL) {
+        next = current->next;
+        free(current->cmdline);
+        free(current);
+        current = next;
+    }
+
+    joblist_init(jl);
 }
