@@ -14,22 +14,53 @@
 
 ssize_t write_all(int fd, const void *buf, size_t n)
 {
-    /* TODO: loop until all n bytes are written.
-     *   - write() may accept fewer bytes than you asked: advance and go again
-     *   - if write() fails with errno == EINTR, just try again
-     *   - any other failure: return -1 */
-    (void)fd;
-    (void)buf;
-    (void)n;
-    return -1;
+    const char *data = buf;
+    size_t total = 0;
+
+    while (total < n) {
+        ssize_t written = write(fd, data + total, n - total);
+
+        if (written < 0) {
+            if (errno == EINTR) {
+                continue;
+            }
+            return -1;
+        }
+
+        if (written == 0) {
+            errno = EIO;
+            return -1;
+        }
+
+        total += (size_t)written;
+    }
+
+    return (ssize_t)total;
 }
 
 ssize_t copy_fd(int in_fd, int out_fd)
 {
-    /* TODO: read() into a fixed-size buffer (4096 bytes is a fine size) until
-     * it returns 0 (end of file); hand each chunk to write_all. Retry reads
-     * that fail with EINTR. Return the total, or -1 on error. */
-    (void)in_fd;
-    (void)out_fd;
-    return -1;
+    char buffer[4096];
+    ssize_t total = 0;
+
+    while (1) {
+        ssize_t bytes_read = read(in_fd, buffer, sizeof(buffer));
+
+        if (bytes_read < 0) {
+            if (errno == EINTR) {
+                continue;
+            }
+            return -1;
+        }
+
+        if (bytes_read == 0) {
+            return total;
+        }
+
+        if (write_all(out_fd, buffer, (size_t)bytes_read) < 0) {
+            return -1;
+        }
+
+        total += bytes_read;
+    }
 }
